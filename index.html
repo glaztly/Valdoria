@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏰 Valdoria RPG - Sistema Mestre</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=MedievalSharp&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cinzel', serif;
+            background: linear-gradient(rgba(0,0,0,.85), rgba(0,0,0,.95)), url('https://images.unsplash.com/photo-1518562180175-34a163b1a9a6?q=80&w=1920');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #f0f0f0;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: #0a0a0a;
+            border-right: 2px solid #d4af37;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+        }
+
+        .logo {
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .logo h1 {
+            font-family: 'MedievalSharp', cursive;
+            color: #d4af37;
+            letter-spacing: 2px;
+        }
+
+        .menu button {
+            width: 100%;
+            padding: 14px 20px;
+            background: none;
+            border: none;
+            color: #ddd;
+            cursor: pointer;
+            text-align: left;
+            font-size: 16px;
+            font-family: 'Cinzel', serif;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .menu button:hover {
+            background: rgba(212, 175, 55, 0.15);
+            color: #d4af37;
+            border-left-color: #d4af37;
+        }
+
+        .main {
+            margin-left: 280px;
+            padding: 30px 40px;
+            min-height: 100vh;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(20, 20, 20, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        h1, h2, h3 {
+            color: #d4af37;
+            margin-bottom: 15px;
+        }
+
+        h1 { font-size: 2rem; border-left: 4px solid #d4af37; padding-left: 15px; }
+        h2 { font-size: 1.5rem; margin-top: 10px; }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #444;
+            border-radius: 6px;
+            background: #2a2a2a;
+            color: white;
+            font-family: inherit;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #d4af37;
+        }
+        
+        input:disabled, textarea:disabled, select:disabled {
+            background: #1a1a1a;
+            color: #aaa;
+            cursor: not-allowed;
+        }
+
+        .btn {
+            background: #d4af37;
+            color: #1a1a1a;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Cinzel', serif;
+            transition: all 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            background: #c5a028;
+            transform: scale(1.02);
+        }
+        
+        .btn-mestre {
+            background: #8b0000;
+            color: #d4af37;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .item-card {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #d4af37;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .item-card:hover {
+            background: rgba(212,175,55,0.2);
+            transform: scale(1.02);
+        }
+
+        .auth-box, .detail-modal {
+            background: #111;
+            border: 2px solid #d4af37;
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .detail-modal { max-width: 800px; margin: 0 auto; position: relative; }
+        
+        .player-selector {
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #d4af37;
+        }
+        
+        .dice-history-item {
+            border-bottom: 1px solid #333;
+            padding: 8px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; height: auto; position: relative; }
+            .main { margin-left: 0; padding: 20px; }
+            .menu { display: flex; flex-wrap: wrap; }
+            .menu button { width: auto; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="authOverlay" style="position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.95); z-index:1000; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(8px);">
+    <div class="auth-box">
+        <h1>🏰 VALDORIA</h1>
+        <p style="margin-bottom: 20px;">Cadastre-se ou faça login</p>
+        <input type="text" id="authUser" placeholder="Usuário">
+        <input type="password" id="authPass" placeholder="Senha">
+        <button class="btn" onclick="login()" style="width: 48%;">Login</button>
+        <button class="btn" onclick="register()" style="width: 48%;">Cadastrar</button>
+    </div>
+</div>
+
+<div class="sidebar" style="display: none;" id="sidebar">
+    <div class="logo"><h1>🏰 VALDORIA</h1><p>Portal do Reino</p></div>
+    <div class="menu">
+        <button onclick="openPage('inicio')">🏠 Início</button>
+        <button onclick="openPage('ficha')">📜 Minha Ficha</button>
+        <button onclick="openPage('racas')">👹 Raças</button>
+        <button onclick="openPage('classes')">⚔️ Classes</button>
+        <button onclick="openPage('dragoes')">🐉 Dragões</button>
+        <button onclick="openPage('lore')">📖 História & Lore</button>
+        <button onclick="openPage('dados')">🎲 Dados</button>
+    </div>
+</div>
+
+<div class="main" style="display: none;" id="mainContent">
+    <div id="inicio" class="page active">
+        <div class="card"><h1>🏰 Valdoria</h1><p>A Segunda Invasão Orc se aproxima. Escolha sua raça, classe e prepare-se para a batalha que definirá o destino do continente.</p></div>
+        <div class="grid">
+            <div class="card"><h2>🌿 A Marca da Natureza</h2><p>O poder escolheu Khalifa, o filho sombrio de Elly.</p></div>
+            <div class="card"><h2>⚔️ Segunda Invasão</h2><p>Os Orcs retornam. O selo está quebradiço.</p></div>
+        </div>
+    </div>
+
+    <!-- Ficha do Personagem -->
+    <div id="ficha" class="page">
+        <div class="card" id="mestrePanel" style="display: none;">
+            <h2>👑 Painel do Mestre</h2>
+            <div class="player-selector">
+                <label>Selecionar Jogador:</label>
+                <select id="playerSelect" onchange="loadSelectedPlayer()"></select>
+                <button class="btn btn-mestre" onclick="saveCurrentPlayer()">💾 Salvar Ficha</button>
+            </div>
+        </div>
+        <div class="card">
+            <h1>📜 Ficha do Personagem</h1>
+            <div class="grid">
+                <div><label>Nome:</label><input type="text" id="charName"></div>
+                <div><label>Raça:</label><select id="charRace"><option>Humano</option><option>Elfo</option><option>Anão</option><option>Tiferino</option><option>Tritão</option><option>Meio-Orc</option></select></div>
+                <div><label>Classe:</label><select id="charClass"><option>Guerreiro</option><option>Arqueiro</option><option>Espadachim</option><option>Samurai</option><option>Alquimista</option><option>Investigador</option></select></div>
+                <div><label>Nível:</label><input type="number" id="charLevel" value="1"></div>
+                <div><label>XP:</label><input type="number" id="charXP" value="0"></div>
+                <div><label>Vida:</label><input type="number" id="charHP" value="100"></div>
+                <div><label>Energia Mágica:</label><input type="number" id="charEM" value="100"></div>
+            </div>
+            <h2>⚔️ Atributos</h2>
+            <div class="grid">
+                <div><label>Força:</label><input type="number" id="attrStr"></div>
+                <div><label>Destreza:</label><input type="number" id="attrDex"></div>
+                <div><label>Constituição:</label><input type="number" id="attrCon"></div>
+                <div><label>Inteligência:</label><input type="number" id="attrInt"></div>
+                <div><label>Sabedoria:</label><input type="number" id="attrWis"></div>
+                <div><label>Carisma:</label><input type="number" id="attrCha"></div>
+            </div>
+            <h2>🎒 Inventário</h2>
+            <textarea id="charInventory" rows="4" placeholder="Itens..."></textarea>
+            <h2>✨ Habilidades</h2>
+            <textarea id="charSkills" rows="4" placeholder="Talentos..."></textarea>
+            <h2>📖 História</h2>
+            <textarea id="charBackstory" rows="5" placeholder="História do personagem..."></textarea>
+            <div id="playerButtons"><button class="btn" onclick="saveCharacter()">💾 Salvar Minha Ficha</button></div>
+        </div>
+    </div>
+
+    <div id="racas" class="page"><div class="card"><h1>👹 Raças</h1><div class="grid" id="racasList"></div></div></div>
+    <div id="classes" class="page"><div class="card"><h1>⚔️ Classes</h1><div class="grid" id="classesList"></div></div></div>
+    <div id="dragoes" class="page"><div class="card"><h1>🐉 Dragões</h1><div class="grid" id="dragoesList"></div></div></div>
+
+    <!-- Lore Completa -->
+    <div id="lore" class="page">
+        <div class="card"><h1>📖 A História de Valdoria</h1>
+            <p><strong>🌍 A Era da União:</strong> Há muitos anos, todas as raças conviviam em relativa paz. Humanos, Elfos, Anões, Tritões, Tiferinos e Orcs compartilhavam o continente. Porém, uma grande divergência os separou: os Orcs acreditavam que os Dragões eram uma ameaça iminente e queriam exterminá-los. As demais raças se opuseram, resultando em um conflito que culminou na criação do Portal dos Orcs, uma prisão dimensional.</p>
+            <p><strong>🚪 A Primeira Invasão Orc:</strong> Com o tempo, uma falha no portal permitiu que os Orcs escapassem. A Primeira Invasão mergulhou Valdoria no caos. Foi então que <strong>Elly</strong>, uma mulher que desde criança possuía uma conexão profunda com a natureza, foi escolhida. A própria natureza confiou nela e concedeu a <strong>Marca da Natureza</strong>. Com esse poder, Elly salvou o continente.</p>
+            <p><strong>💔 A Traição de Sharlon:</strong> Anos depois, Elly casou-se com Sharlon e teve três filhos: Eldric, Khalifa e Valdoria. Elly desconhecia as intenções maliciosas de Sharlon. Ao descobrir sua verdadeira natureza, separou-se dele. Eldric e Khalifa ficaram com o pai, enquanto Valdoria permaneceu com a mãe.</p>
+            <p><strong>🗺️ O Sonho da Exploradora:</strong> Livre, Elly realizou seu maior sonho: tornar-se uma grande exploradora. Escreveu o <strong>Livro dos Dragões</strong>, documentou todas as raças e desvendou os mistérios do mundo. Seu último e maior projeto foi o <strong>Mapa Mundial</strong>. Após completá-lo, sentindo que sua missão estava cumprida, ela aceitou o fim de sua vida e faleceu.</p>
+            <p><strong>🌑 A Marca Perdida:</strong> Para surpresa de todos, a Marca da Natureza não desapareceu. Sem motivo aparente, ela passou para Khalifa, o filho que ficou com Sharlon. Agora, Khalifa possui o poder mais puro do mundo, corrompido pela ambição e pelas ideias sombrias de seu pai.</p>
+            <p><strong>⚔️ A Segunda Invasão:</strong> Os Orcs, ao saberem que a Marca da Natureza agora está nas mãos de alguém que pode ser manipulado, preparam-se para uma nova invasão. O destino de Valdoria pende para o abismo, e heróis são necessários para impedir a catástrofe.</p>
+        </div>
+    </div>
+
+    <!-- Dados com Histórico Persistente Global -->
+    <div id="dados" class="page">
+        <div class="card"><h1>🎲 Sistema de Dados</h1>
+            <button class="btn" onclick="rollDice(4)">d4</button>
+            <button class="btn" onclick="rollDice(6)">d6</button>
+            <button class="btn" onclick="rollDice(8)">d8</button>
+            <button class="btn" onclick="rollDice(10)">d10</button>
+            <button class="btn" onclick="rollDice(12)">d12</button>
+            <button class="btn" onclick="rollDice(20)">d20</button>
+            <button class="btn" onclick="rollDice(100)">d100</button>
+            <h2>Resultado:</h2>
+            <div id="diceResult" style="font-size: 2rem; font-weight: bold; color: #d4af37;">-</div>
+            <h2>📜 Histórico Global de Rolagens:</h2>
+            <div id="diceHistory"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Detalhes -->
+<div id="detailModal" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.95); z-index: 2000; overflow-y: auto; padding: 40px;">
+    <div class="detail-modal" style="background: #0a0a0a;">
+        <button onclick="closeDetail()" style="position: absolute; top: 15px; right: 20px; background: none; border: none; color: #d4af37; font-size: 28px; cursor: pointer;">&times;</button>
+        <div id="detailContent"></div>
+    </div>
+</div>
+
+<script>
+    // ---------- SISTEMA DE USUÁRIOS ----------
+    let users = JSON.parse(localStorage.getItem("valdoria_users")) || {};
+    let currentUser = null;
+    let isMaster = false;
+    let allCharacters = JSON.parse(localStorage.getItem("valdoria_all_chars")) || {};
+    let currentEditingPlayer = null;
+
+    function register() {
+        let user = document.getElementById("authUser").value.trim();
+        let pass = document.getElementById("authPass").value.trim();
+        if(!user || !pass) { alert("Preencha usuário e senha."); return; }
+        if(users[user]) { alert("Usuário já existe!"); return; }
+        if(user === "mestre") { alert("Nome 'mestre' é reservado."); return; }
+        users[user] = pass;
+        localStorage.setItem("valdoria_users", JSON.stringify(users));
+        alert("Cadastro realizado! Faça login.");
+    }
+
+    function login() {
+        let user = document.getElementById("authUser").value.trim();
+        let pass = document.getElementById("authPass").value.trim();
+        
+        // Login do Mestre (oculto)
+        if(user === "mestre" && pass === "palindromo") {
+            isMaster = true;
+            currentUser = "mestre";
+            doLogin();
+        } 
+        // Login de Jogador comum
+        else if(users[user] && users[user] === pass) {
+            isMaster = false;
+            currentUser = user;
+            doLogin();
+        } 
+        else {
+            alert("Usuário ou senha inválidos.");
+        }
+    }
+
+    function doLogin() {
+        document.getElementById("authOverlay").style.display = "none";
+        document.getElementById("sidebar").style.display = "block";
+        document.getElementById("mainContent").style.display = "block";
+        
+        if(isMaster) {
+            document.getElementById("mestrePanel").style.display = "block";
+            document.querySelectorAll("#ficha input, #ficha textarea, #ficha select").forEach(el => el.disabled = false);
+            loadPlayerList();
+            document.getElementById("playerButtons").innerHTML = `<button class="btn btn-mestre" onclick="saveCurrentPlayer()">💾 Salvar (Mestre)</button>`;
+            if(Object.keys(allCharacters).length > 0) {
+                let firstPlayer = Object.keys(allCharacters)[0];
+                document.getElementById("playerSelect").value = firstPlayer;
+                loadPlayerData(firstPlayer);
+            } else {
+                clearCharacterForm();
+            }
+        } else {
+            document.getElementById("mestrePanel").style.display = "none";
+            document.querySelectorAll("#ficha input, #ficha textarea, #ficha select").forEach(el => el.disabled = false);
+            document.getElementById("playerButtons").innerHTML = `<button class="btn" onclick="saveCharacter()">💾 Salvar Minha Ficha</button>`;
+            loadPlayerData(currentUser);
+        }
+        
+        loadLists();
+        loadDiceHistory();
+    }
+
+    function loadPlayerList() {
+        let select = document.getElementById("playerSelect");
+        if(!select) return;
+        select.innerHTML = '<option value="">-- Selecione um jogador --</option>';
+        Object.keys(allCharacters).forEach(p => {
+            select.innerHTML += `<option value="${p}">${p}</option>`;
+        });
+    }
+
+    function loadPlayerData(player) {
+        if(!player || !allCharacters[player]) {
+            if(!isMaster) clearCharacterForm();
+            return;
+        }
+        let d = allCharacters[player];
+        document.getElementById("charName").value = d.name || "";
+        document.getElementById("charRace").value = d.race || "Humano";
+        document.getElementById("charClass").value = d.class || "Guerreiro";
+        document.getElementById("charLevel").value = d.level || 1;
+        document.getElementById("charXP").value = d.xp || 0;
+        document.getElementById("charHP").value = d.hp || 100;
+        document.getElementById("charEM").value = d.em || 100;
+        document.getElementById("attrStr").value = d.str || 0;
+        document.getElementById("attrDex").value = d.dex || 0;
+        document.getElementById("attrCon").value = d.con || 0;
+        document.getElementById("attrInt").value = d.int || 0;
+        document.getElementById("attrWis").value = d.wis || 0;
+        document.getElementById("attrCha").value = d.cha || 0;
+        document.getElementById("charInventory").value = d.inventory || "";
+        document.getElementById("charSkills").value = d.skills || "";
+        document.getElementById("charBackstory").value = d.backstory || "";
+    }
+
+    function loadSelectedPlayer() {
+        let selected = document.getElementById("playerSelect").value;
+        if(selected) {
+            currentEditingPlayer = selected;
+            loadPlayerData(selected);
+        }
+    }
+
+    function saveCharacterTo(player) {
+        if(!player) return;
+        let data = {
+            name: document.getElementById("charName").value,
+            race: document.getElementById("charRace").value,
+            class: document.getElementById("charClass").value,
+            level: document.getElementById("charLevel").value,
+            xp: document.getElementById("charXP").value,
+            hp: document.getElementById("charHP").value,
+            em: document.getElementById("charEM").value,
+            str: document.getElementById("attrStr").value,
+            dex: document.getElementById("attrDex").value,
+            con: document.getElementById("attrCon").value,
+            int: document.getElementById("attrInt").value,
+            wis: document.getElementById("attrWis").value,
+            cha: document.getElementById("attrCha").value,
+            inventory: document.getElementById("charInventory").value,
+            skills: document.getElementById("charSkills").value,
+            backstory: document.getElementById("charBackstory").value
+        };
+        allCharacters[player] = data;
+        localStorage.setItem("valdoria_all_chars", JSON.stringify(allCharacters));
+        alert(`Ficha de ${player} salva com sucesso!`);
+        if(isMaster) loadPlayerList();
+    }
+
+    function saveCharacter() {
+        if(isMaster && currentEditingPlayer) {
+            saveCharacterTo(currentEditingPlayer);
+        } else if(!isMaster) {
+            saveCharacterTo(currentUser);
+        } else {
+            alert("Selecione um jogador na lista.");
+        }
+    }
+
+    function saveCurrentPlayer() {
+        let selected = document.getElementById("playerSelect").value;
+        if(isMaster && selected) {
+            saveCharacterTo(selected);
+        } else {
+            alert("Selecione um jogador na lista.");
+        }
+    }
+
+    function clearCharacterForm() {
+        document.getElementById("charName").value = "";
+        document.getElementById("charLevel").value = 1;
+        document.getElementById("charXP").value = 0;
+        document.getElementById("charHP").value = 100;
+        document.getElementById("charEM").value = 100;
+        document.getElementById("attrStr").value = 0;
+        document.getElementById("attrDex").value = 0;
+        document.getElementById("attrCon").value = 0;
+        document.getElementById("attrInt").value = 0;
+        document.getElementById("attrWis").value = 0;
+        document.getElementById("attrCha").value = 0;
+        document.getElementById("charInventory").value = "";
+        document.getElementById("charSkills").value = "";
+        document.getElementById("charBackstory").value = "";
+    }
+
+    function openPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // ---------- DADOS GLOBAIS COM HISTÓRICO PERSISTENTE ----------
+    function rollDice(sides) {
+        if(!currentUser) return;
+        let result = Math.floor(Math.random() * sides) + 1;
+        let now = new Date();
+        let timestamp = `${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
+        let logEntry = {
+            user: currentUser,
+            dice: `d${sides}`,
+            result: result,
+            time: timestamp
+        };
+        let history = JSON.parse(localStorage.getItem("valdoria_dice_history")) || [];
+        history.unshift(logEntry);
+        if(history.length > 30) history.pop();
+        localStorage.setItem("valdoria_dice_history", JSON.stringify(history));
+        document.getElementById("diceResult").innerHTML = `🎲 d${sides}: ${result}`;
+        loadDiceHistory();
+    }
+
+    function loadDiceHistory() {
+        let history = JSON.parse(localStorage.getItem("valdoria_dice_history")) || [];
+        let container = document.getElementById("diceHistory");
+        if(!container) return;
+        if(history.length === 0) {
+            container.innerHTML = "<p>Nenhuma rolagem registrada.</p>";
+            return;
+        }
+        container.innerHTML = history.map(h => `<div class="dice-history-item">📅 ${h.time} | 👤 ${h.user} rolou ${h.dice} → <strong style="color:#d4af37">${h.result}</strong></div>`).join('');
+    }
+
+    // ---------- RAÇAS (ATRIBUTOS COMPLETOS) ----------
+    const racasDetalhes = {
+        "Anão": "<h2>⛏️ Anão</h2><p><strong>Atributos:</strong> +2 Destreza, +3 Força, -1 Carisma</p><p><strong>EM:</strong> 60</p><p><strong>Sobre:</strong> Anões são pequenos seres brutos e humanoides com facilidade para criação de pelos, principalmente na face. Seguem a naturalidade Viking, gostam de bebidas destiladas e preferem combate corpo a corpo com armas de curta distância. Possuem Proficiência em Metalurgia, muita agilidade com ferramentas e armas de combate corpo a corpo.</p>",
+        "Elfo": "<h2>🏹 Elfo</h2><p><strong>Atributos:</strong> +3 Carisma, +2 Sabedoria, +1 Destreza, -2 Força</p><p><strong>EM:</strong> 120</p><p><strong>Sobre:</strong> Elfos são seres humanoides com altura elevada (~2m), cabelos naturalmente claros e ótima mira com arcos. Espécie delicada e glam, dominam até 10 idiomas, possuem facilidade no aprendizado e alto nível de beleza e pontaria.</p>",
+        "Meio-Orc": "<h2>🪓 Meio-Orc</h2><p><strong>Atributos:</strong> -3 Carisma, -1 Destreza, +4 Força, -1 Inteligência, +4 Constituição</p><p><strong>EM:</strong> 80</p><p><strong>Sobre:</strong> Junção de humanoide com Orc. Pouca inteligência, descendentes de raças semi-irracionais. Facilidade para adquirir força física e músculos, beleza muito baixa, força bruta extrema, mas dificuldade na comunicação.</p>",
+        "Tritão": "<h2>🌊 Tritão</h2><p><strong>Atributos:</strong> +1 Destreza, +2 Inteligência</p><p><strong>Atributos (debaixo d'água):</strong> +3 Destreza, +2 Força, +1 Constituição</p><p><strong>EM:</strong> 100</p><p><strong>Sobre:</strong> Mistura de criaturas míticas aquáticas com humanoides. Quando o corpo é coberto por água, regenera instantaneamente toda a EM. Muito velozes na água, precisam de 6L de água e 2 banhos por dia.</p>",
+        "Humano": "<h2>👤 Humano</h2><p><strong>Atributos:</strong> +1 Força, +1 Sabedoria, +1 Inteligência, +1 Constituição, +1 Carisma</p><p><strong>EM:</strong> 100</p><p><strong>Sobre:</strong> Humanos são a raça mais versátil e adaptável de Valdoria. Espalhados por todos os reinos, possuem grande capacidade de aprendizado e ambição.</p>",
+        "Tiferino": "<h2>😈 Tiferino</h2><p><strong>Atributos:</strong> +2 Força, +1 Constituição, +4 Carisma, +1 Destreza</p><p><strong>EM:</strong> 200</p><p><strong>Sobre:</strong> Raça infernal e caótica, junção de demônios com humanoides. Alto carisma por conta da tentação demoníaca, EM elevado, coloração avermelhada (macho) ou rosada (fêmea).</p>"
+    };
+
+    const classesDetalhes = {
+        "Guerreiro": "<h2>⚔️ Guerreiro</h2><p>Mestre da guerra. Foco em Força e Constituição. Habilidades: Golpe Poderoso, Postura Defensiva, Investida Implacável.</p>",
+        "Arqueiro": "<h2>🏹 Arqueiro</h2><p>Precisão lendária. Foco em Destreza. Habilidades: Tiro Preciso, Flecha Múltipla, Mira Letal.</p>",
+        "Espadachim": "<h2>🗡️ Espadachim</h2><p>Velocidade e técnica. Foco em Destreza e Carisma. Habilidades: Corte Relâmpago, Esquiva Felina, Contra-Ataque.</p>",
+        "Samurai": "<h2>🏯 Samurai</h2><p>Honra e disciplina. Foco em Força e Sabedoria. Habilidades: Golpe Honrado, Foco Mental, Iaijutsu.</p>",
+        "Alquimista": "<h2>⚗️ Alquimista</h2><p>Cientista do arcano. Foco em Inteligência. Habilidades: Poção de Cura, Bomba Incendiária, Elixir de Força.</p>",
+        "Investigador": "<h2>🕵️ Investigador</h2><p>Mente afiada. Foco em Inteligência e Sabedoria. Habilidades: Dedução, Interrogatório, Olhar Perceptivo.</p>"
+    };
+
+    const dragoesDetalhes = {
+        "Celestial": "<h2>🤍 Dragão Celestial</h2><p>Dragão Sagrado. Escamas cristalinas brancas. Poderes de cura e luz purificadora. Nível de Ameaça: 10/10. Raríssimo, apenas dois conhecidos.</p>",
+        "Leviatã": "<h2>🌊 Leviatã</h2><p>Dragão Primordial Aquático. Mais de 120 metros. Controla oceanos e tsunamis. Habita a Ilha Mistério. Nível 10/10.</p>",
+        "Sombreu": "<h2>🌑 Sombreu</h2><p>Dragão das Sombras. Absorve luz, movimentos silenciosos. Extremamente furtivo e inteligente. Nível 9/10.</p>",
+        "Trinto": "<h2>❄️ Trinto</h2><p>Dragão Glacial. Controla gelo e nevascas. Habita Klaus. Nível 8/10.</p>",
+        "Eletrus": "<h2>⚡ Eletrus</h2><p>Dragão da Tempestade. Raios e eletricidade. Velocidade extrema. Nível 8/10.</p>"
+    };
+
+    function loadLists() {
+        let racasContainer = document.getElementById("racasList");
+        if(racasContainer) {
+            racasContainer.innerHTML = "";
+            Object.keys(racasDetalhes).forEach(raca => {
+                racasContainer.innerHTML += `<div class="item-card" onclick="showDetail('raca','${raca}')"><h3>${raca}</h3><p>Clique para detalhes</p></div>`;
+            });
+        }
+        
+        let classesContainer = document.getElementById("classesList");
+        if(classesContainer) {
+            classesContainer.innerHTML = "";
+            Object.keys(classesDetalhes).forEach(classe => {
+                classesContainer.innerHTML += `<div class="item-card" onclick="showDetail('classe','${classe}')"><h3>${classe}</h3><p>Clique para detalhes</p></div>`;
+            });
+        }
+        
+        let dragoesContainer = document.getElementById("dragoesList");
+        if(dragoesContainer) {
+            dragoesContainer.innerHTML = "";
+            Object.keys(dragoesDetalhes).forEach(dragao => {
+                dragoesContainer.innerHTML += `<div class="item-card" onclick="showDetail('dragao','${dragao}')"><h3>${dragao}</h3><p>Clique para detalhes</p></div>`;
+            });
+        }
+    }
+
+    function showDetail(type, name) {
+        let content = "";
+        if(type === 'raca') content = racasDetalhes[name];
+        if(type === 'classe') content = classesDetalhes[name];
+        if(type === 'dragao') content = dragoesDetalhes[name];
+        document.getElementById("detailContent").innerHTML = content;
+        document.getElementById("detailModal").style.display = "block";
+    }
+    
+    function closeDetail() {
+        document.getElementById("detailModal").style.display = "none";
+    }
+
+    // Inicialização
+    window.onload = () => {
+        loadDiceHistory();
+    };
+</script>
+</body>
+</html>
